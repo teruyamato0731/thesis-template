@@ -1,0 +1,42 @@
+\documentclass[
+  lualatex,
+  report,
+  a4paper,
+  oneside,
+  fontsize=12pt,
+  jafontsize=11pt,
+  baselineskip=22pt,
+  line_length=40zw,
+  head_space=30mm,
+  foot_space=30mm
+]{jlreq}
+
+\input{preamble}
+\input{metadata}
+
+\begin{document}
+\input{frontmatter/cover}
+
+\clearpage
+\pagenumbering{roman}
+\pagestyle{plain}
+\input{frontmatter/abstract-ja}
+\input{frontmatter/abstract-en}
+\tableofcontents
+
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{headings}
+\input{chapters/introduction}
+\input{chapters/method}
+\input{chapters/conclusion}
+
+\clearpage
+\pagestyle{plain}
+\input{backmatter/acknowledgements}
+
+\clearpage
+\appendix
+\pagestyle{headings}
+\input{backmatter/appendix}
+\end{document}
