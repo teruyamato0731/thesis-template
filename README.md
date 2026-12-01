@@ -4,15 +4,35 @@
 
 現在は基本組版と学術文書向けの記述例を整備しています。独自文書クラスを用いず、LuaLaTeX と jlreq を直接使用します。
 
-## ビルド
+## 執筆環境とビルド
 
-LuaLaTeX、jlreq、latexmk、Biber、Latin Modern、Noto Serif/Sans CJK JP、および `preamble.tex` に記載のパッケージが利用可能な環境で、リポジトリのルートから実行します。APTの依存パッケージは [docker-latex-ja の Dockerfile](https://github.com/teruyamato0731/docker-latex-ja/blob/main/Dockerfile) を参照してください。latexmk は必要な Biber の実行と再コンパイルも行います。
+日常の執筆はネイティブ環境を基本とし、再現性の基準となるビルドには [docker-latex-ja](https://github.com/teruyamato0731/docker-latex-ja) を利用します。Dev Container は不要です。すべてリポジトリのルートから操作します。
+
+### ネイティブ環境（Ubuntu）
+
+[mise](https://mise.jdx.dev/) の [bootstrap packages](https://mise.jdx.dev/bootstrap/packages/) に対応したバージョンを使用します。初回は設定内容を確認してから信頼し、必要なAPTパッケージを導入します。
 
 ```sh
-latexmk
+mise trust
+mise bootstrap packages apply --manager apt --update
+mise run build
 ```
 
-または [docker-latex-ja](https://github.com/teruyamato0731/docker-latex-ja) の公開イメージを利用できます（Linux amd64）。
+`mise.toml` の `[bootstrap.packages]` は docker-latex-ja の Dockerfile と同じ明示的なパッケージ一覧です。システム全体にインストールされ、sudo の認証が必要な場合があります。mise のグローバル設定にあるAPTパッケージも対象となり得るため、必要に応じて `mise bootstrap packages apply --manager apt --dry-run` で確認してください。`mise bootstrap` でも導入できますが、他のbootstrap設定も適用され得ます。依存パッケージのバージョンはネイティブ側では固定しません。
+
+既に互換性のあるTeX Live環境があれば mise を使わず `latexmk` を直接実行できます。Ubuntu以外のネイティブ環境は別途依存関係を導入してください。
+
+### Docker環境
+
+Dockerだけでビルドする場合はTeX Liveやmiseの導入は不要です。公開イメージ（Linux amd64）を利用します。
+
+```sh
+sh scripts/build-docker.sh
+# mise を利用する場合
+mise run build-docker
+```
+
+スクリプトは以下のDockerコマンドと同等です。
 
 ```sh
 docker run --rm --network none \
@@ -21,7 +41,30 @@ docker run --rm --network none \
   ghcr.io/teruyamato0731/latex-ja:0.1.0
 ```
 
-出力先は `build/main.pdf` です。中間ファイルを削除するには `latexmk -c`、PDFも削除するには `latexmk -C` を実行します。
+既定のイメージタグはスクリプトで管理し、CIでも同じスクリプトを使用します。必要に応じて環境変数 `LATEX_IMAGE` に別のタグやdigestを指定できます。初回のイメージ取得にはネットワーク接続が必要ですが、コンテナ内のビルドはネットワークを無効化しています。タグ固定はPDFのバイト単位の再現性を保証するものではありません。
+
+### ビルド操作
+
+| コマンド | 内容 |
+| --- | --- |
+| `mise run build` | ネイティブでPDF生成 |
+| `mise run watch` | 変更を監視して自動ビルド（ビューアは起動しない） |
+| `mise run check` | 再ビルドし、latexmk が検出する未解決の参照・引用などを検査 |
+| `mise run build-docker` | DockerでPDF生成 |
+| `mise run clean` | PDFを残し、中間生成物を削除 |
+| `mise run clean-all` | PDFと中間生成物を削除 |
+
+いずれのビルドも `.latexmkrc` を使用し、LuaLaTeX・Biberの実行と必要な再コンパイルをlatexmkが管理します。出力先は `build/main.pdf` です。ネイティブとDockerを切り替える際は、バージョン差による中間ファイルの影響を避けるため、先に `rm -rf build` で生成物を削除してください。
+
+### VS Code
+
+リポジトリのルートをVS Codeで開き、推奨拡張機能 LaTeX Workshop を導入します。保存時のネイティブビルドと内蔵PDFビューア、SyncTeXを利用できます。独自のエンジン指定は行わず、`.latexmkrc` に従うレシピを設定しています。章ファイルからルート文書が検出されない場合は、ファイル先頭に `% !TeX root = ../main.tex` を記述してください（ルートまでの相対パスに合わせます）。
+
+VS Codeの自動ビルドと `mise run watch` は同時に実行せず、どちらか一方を利用します。
+
+### CI
+
+GitHub Actionsでは同じDockerビルドスクリプトでクリーンなチェックアウトをコンパイルし、`latexmk -Werror` で未解決の参照・引用などを検査します。これは全種類のLaTeX警告を禁止するものではありません。成功時はPDFをArtifact（14日間）として取得でき、失敗時は存在するビルドログを取得できます。CIはmiseやネイティブTeX Liveのセットアップを必要としません。
 
 ## 編集するファイル
 
@@ -56,4 +99,4 @@ A4・片面・一段組、欧文12pt・和文11pt、40字詰め、22ptの行送�
 
 ## 今後の整備
 
-mise bootstrap、VS Code、Dockerビルドの自動化、CI、組版の最終調整は後続の変更で追加します。
+組版の最終調整と利用ガイドの拡充は後続の変更で行います。

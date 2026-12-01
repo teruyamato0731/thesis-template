@@ -1,0 +1,22 @@
+{
+  "latex-workshop.latex.outDir": "%DIR%/build",
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk-project",
+      "command": "latexmk",
+      "args": [
+        "%DOC%"
+      ]
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "latexmk (project configuration)",
+      "tools": [
+        "latexmk-project"
+      ]
+    }
+  ],
+  "latex-workshop.view.pdf.viewer": "tab"
+}
