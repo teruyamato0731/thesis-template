@@ -1,0 +1,39 @@
+# Match the native dependencies declared by docker-latex-ja.
+[bootstrap.packages]
+"apt:biber" = "latest"
+"apt:fontconfig" = "latest"
+"apt:fonts-ipaexfont-gothic" = "latest"
+"apt:fonts-ipaexfont-mincho" = "latest"
+"apt:fonts-noto-cjk" = "latest"
+"apt:latexmk" = "latest"
+"apt:texlive-bibtex-extra" = "latest"
+"apt:texlive-fonts-recommended" = "latest"
+"apt:texlive-lang-japanese" = "latest"
+"apt:texlive-latex-extra" = "latest"
+"apt:texlive-latex-recommended" = "latest"
+"apt:texlive-luatex" = "latest"
+"apt:texlive-science" = "latest"
+
+[tasks.build]
+description = "Build the thesis PDF natively"
+run = "latexmk"
+
+[tasks.watch]
+description = "Rebuild on source changes (without launching a viewer)"
+run = "latexmk -pvc -view=none"
+
+[tasks.check]
+description = "Rebuild and check references and citations"
+run = "latexmk -g -Werror"
+
+[tasks.build-docker]
+description = "Build the thesis PDF with docker-latex-ja"
+run = "sh scripts/build-docker.sh"
+
+[tasks.clean]
+description = "Remove auxiliary files, keeping the PDF"
+run = "latexmk -c"
+
+[tasks.clean-all]
+description = "Remove the PDF and auxiliary files"
+run = "latexmk -C"
