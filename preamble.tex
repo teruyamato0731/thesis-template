@@ -1,0 +1,15 @@
+% Fonts available in docker-latex-ja.
+\usepackage{luatexja-fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmainjfont{Noto Serif CJK JP}
+\setsansjfont{Noto Sans CJK JP}
+
+% Page numbers and running chapter titles (jlreq page styles).
+\ModifyPageStyle{plain}{nombre_position=top-right}
+\ModifyPageStyle{headings}{
+  nombre_position=top-right,
+  running_head_position=top-left
+}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
