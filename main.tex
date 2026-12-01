@@ -15,10 +15,12 @@
 \input{metadata}
 
 \begin{document}
+\hypersetup{pageanchor=false}
 \input{frontmatter/cover}
 
 \clearpage
 \pagenumbering{roman}
+\hypersetup{pageanchor=true}
 \pagestyle{plain}
 \input{frontmatter/abstract-ja}
 \input{frontmatter/abstract-en}
@@ -29,11 +31,15 @@
 \pagestyle{headings}
 \input{chapters/introduction}
 \input{chapters/method}
+\input{chapters/experiments}
 \input{chapters/conclusion}
 
 \clearpage
 \pagestyle{plain}
 \input{backmatter/acknowledgements}
+
+\clearpage
+\printbibliography[heading=bibintoc,title={参考文献}]
 
 \clearpage
 \appendix
