@@ -1,0 +1,63 @@
+\chapter{実験および評価}
+\label{ch:experiments}
+
+\section{実験条件}
+以下の図表は組版のための例であり，実際の実験結果を表すものではない．
+\cref{tab:conditions}に仮の実験条件を示す．
+\begin{table}[tbp]
+  \centering
+  \caption{実験条件の記述例}
+  \label{tab:conditions}
+  \begin{tabularx}{\linewidth}{@{}Xlr@{}}
+    \toprule
+    項目 & 単位 & 値 \\
+    \midrule
+    サンプリング周期 & \unit{\second} & 0.1 \\
+    試行回数 & -- & 10 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{図の記述例}
+\cref{fig:example}に単一の図を，図\ref{fig:comparison}に複数の図を配置する例を示す．
+図\ref{fig:comparison-a}のように個別の部分図も参照できる．
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=.55\linewidth]{example-image-a.pdf}
+  \caption{単一の図の記述例}
+  \label{fig:example}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{subfigure}[t]{.47\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{example-image-a.pdf}
+    \caption{条件A}
+    \label{fig:comparison-a}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{.47\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{example-image-b.pdf}
+    \caption{条件B}
+    \label{fig:comparison-b}
+  \end{subfigure}
+  \caption{複数の図の記述例}
+  \label{fig:comparison}
+\end{figure}
+
+\section{表の記述例}
+\cref{tab:results}は小数点位置を揃えた表の例である．
+\begin{table}[tbp]
+  \centering
+  \caption{数値の比較例（架空の値）}
+  \label{tab:results}
+  \begin{tabular}{@{}l S[table-format=2.2] S[table-format=2.2]@{}}
+    \toprule
+    手法 & {平均時間（\unit{\milli\second}）} & {標準偏差（\unit{\milli\second}）} \\
+    \midrule
+    A & 12.34 & 1.20 \\
+    B &  9.80 & 0.85 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

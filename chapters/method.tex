@@ -3,9 +3,39 @@
 
 \section{問題設定}
 対象とする問題，前提条件および使用する記号を定義する．
+以下は数式や疑似コードの記述例であり，実際の研究内容に置き換える．
 
-\section{手法の概要}
-研究手法の原理と設計方針を説明する．
+\section{数式と単位}
+離散時間線形システムの状態を $\symbf{x}_k$，入力を $\symbf{u}_k$ とすると，
+状態方程式は次式で表される．
+\begin{equation}
+  \symbf{x}_{k+1} = A\symbf{x}_k + B\symbf{u}_k .
+  \label{eq:state-update}
+\end{equation}
+ここで，$A$ および $B$ はシステム行列である．
+式\eqref{eq:state-update}を用いて状態を更新する．
 
-\subsection{処理手順}
-手法の具体的な処理手順を記述する．
+複数行の数式は \texttt{align} 環境で記述する．
+\begin{align}
+  e_k &= r_k - y_k, \\
+  J &= \sum_{k=0}^{N-1} e_k^2 .
+  \label{eq:cost}
+\end{align}
+式\eqref{eq:cost}は誤差の二乗和である．
+サンプリング周期は \qty{0.1}{\second}，速度は
+\qty{1.5}{\metre\per\second} とする．
+
+\section{処理手順}
+\cref{alg:rollout}に，式\eqref{eq:state-update}を用いた状態更新の疑似コードを示す．
+\begin{algorithm}[tbp]
+  \caption{状態の逐次更新}
+  \label{alg:rollout}
+  \begin{algorithmic}[1]
+    \Require Initial state $\symbf{x}_0$, inputs $(\symbf{u}_k)_{k=0}^{N-1}$
+    \Ensure Final state $\symbf{x}_N$
+    \For{$k=0,\dots,N-1$}
+      \State $\symbf{x}_{k+1} \gets A\symbf{x}_k+B\symbf{u}_k$
+    \EndFor
+    \State \Return $\symbf{x}_N$
+  \end{algorithmic}
+\end{algorithm}

@@ -1,3 +1,24 @@
 \chapter{補足資料}
 \label{app:supplement}
 本文に掲載しなかった補足資料を記述する．
+\cref{tab:supplement}は複数ページにわたる場合にも利用できる表の記述例である．
+
+\begin{longtable}{@{}lr@{}}
+  \caption{補足データの記述例（架空の値）}\label{tab:supplement}\\
+  \toprule
+  条件 & 値 \\
+  \midrule
+  \endfirsthead
+  \toprule
+  条件 & 値 \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{2}{r@{}}{次ページに続く}\\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  A & 1 \\
+  B & 2 \\
+  C & 3 \\
+\end{longtable}
