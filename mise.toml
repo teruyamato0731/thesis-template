@@ -1,4 +1,4 @@
-# Match the native dependencies declared by docker-latex-ja.
+# Match the docker-latex-ja build dependencies, plus the native editor formatter.
 [bootstrap.packages]
 "apt:biber" = "latest"
 "apt:fontconfig" = "latest"
@@ -7,6 +7,7 @@
 "apt:fonts-noto-cjk" = "latest"
 "apt:latexmk" = "latest"
 "apt:texlive-bibtex-extra" = "latest"
+"apt:texlive-extra-utils" = "latest"
 "apt:texlive-fonts-recommended" = "latest"
 "apt:texlive-lang-japanese" = "latest"
 "apt:texlive-latex-extra" = "latest"

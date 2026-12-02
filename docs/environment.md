@@ -1,0 +1,97 @@
+# 執筆環境・ビルドガイド
+
+[READMEに戻る](../README.md)
+
+日常の執筆はネイティブ環境を基本とし、再現性の基準となるビルドには [docker-latex-ja](https://github.com/teruyamato0731/docker-latex-ja) を利用します。Dev Containerも選択できます。すべてリポジトリのルートから操作します。
+
+### ネイティブ環境（Ubuntu）
+
+[mise](https://mise.jdx.dev/) の [bootstrap packages](https://mise.jdx.dev/bootstrap/packages/) に対応したバージョンを使用します。初回は設定内容を確認してから信頼し、必要なAPTパッケージを導入します。
+
+```sh
+mise trust
+mise bootstrap packages apply --manager apt --update
+mise run build
+```
+
+`mise.toml` の `[bootstrap.packages]` は docker-latex-ja のビルド用パッケージ一覧に、執筆時の整形に使用する `texlive-extra-utils`（latexindent）を追加したものです。システム全体にインストールされ、sudo の認証が必要な場合があります。mise のグローバル設定にあるAPTパッケージも対象となり得るため、必要に応じて `mise bootstrap packages apply --manager apt --dry-run` で確認してください。`mise bootstrap` でも導入できますが、他のbootstrap設定も適用され得ます。依存パッケージのバージョンはネイティブ側では固定しません。
+
+既に互換性のあるTeX Live環境があれば mise を使わず `latexmk` を直接実行できます。Ubuntu以外のネイティブ環境は別途依存関係を導入してください。
+
+### Docker環境
+
+Dockerだけでビルドする場合はTeX Liveやmiseの導入は不要です。公開イメージ（Linux amd64）を利用します。
+
+```sh
+sh scripts/build-docker.sh
+# mise を利用する場合
+mise run build-docker
+```
+
+スクリプトは以下のDockerコマンドと同等です。
+
+```sh
+docker run --rm --network none \
+  --user "$(id -u):$(id -g)" \
+  --volume "$PWD:/work" \
+  ghcr.io/teruyamato0731/latex-ja:0.2.0
+```
+
+既定のイメージタグはスクリプトで管理し、CIでも同じスクリプトを使用します。必要に応じて環境変数 `LATEX_IMAGE` に別のタグやdigestを指定できます。初回のイメージ取得にはネットワーク接続が必要ですが、コンテナ内のビルドはネットワークを無効化しています。タグ固定はPDFのバイト単位の再現性を保証するものではありません。
+
+### Dev Container環境
+
+Docker、VS Code、[Dev Containers拡張機能](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) をホストに用意します。付属の [devcontainer.json](../.devcontainer/devcontainer.json) は公開済みの `ghcr.io/teruyamato0731/latex-ja:0.2.0-devcontainer`（Linux amd64）を参照します。ARMホストではエミュレーションが必要です。
+
+リポジトリをVS Codeで開き、**Dev Containers: Reopen in Container** を実行します。イメージにはTeX Live、latexmk、latexindent、Gitなどが含まれ、メタデータからLaTeX Workshopの導入とubuntuユーザーの設定が行われます。拡張機能の取得にはネットワーク接続が必要です。コンテナ内でmiseやAPTによるセットアップは不要です。
+
+LaTeX Workshopでビルドするか、コンテナ内のターミナルで次を実行します。
+
+```sh
+latexmk
+```
+
+`.vscode/settings.json` の設定はネイティブ環境と共通です。必要に応じて推奨拡張機能のEditorConfigも導入できます。イメージ変更後は **Dev Containers: Rebuild Container** を実行してください。拡張機能が自動導入されない場合は [docker-latex-jaのDev Containerガイド](https://github.com/teruyamato0731/docker-latex-ja/blob/main/docs/devcontainer.md) を参照してください。
+
+Dockerによる単発ビルド用スクリプトとmiseのbootstrapはホスト側で利用するものであり、Dev Container内で再度Dockerを起動する必要はありません。
+
+### ビルド操作
+
+| コマンド | 内容 |
+| --- | --- |
+| `mise run build` | ネイティブでPDF生成 |
+| `mise run watch` | 変更を監視して自動ビルド（ビューアは起動しない） |
+| `mise run check` | 再ビルドし、latexmk が検出する未解決の参照・引用などを検査 |
+| `mise run build-docker` | DockerでPDF生成 |
+| `mise run clean` | PDFを残し、中間生成物を削除 |
+| `mise run clean-all` | PDFと中間生成物を削除 |
+
+いずれのビルドも `.latexmkrc` を使用し、LuaLaTeX・Biberの実行と必要な再コンパイルをlatexmkが管理します。出力先は `build/main.pdf` です。ネイティブ・Docker・Dev Containerを切り替える際は、バージョン差による中間ファイルの影響を避けるため、先に `rm -rf build` で生成物を削除してください。
+
+### ビルド時間
+
+初回は LuaTeX-ja と luaotfload が日本語フォントの情報を収集してキャッシュを生成し、目次・相互参照・参考文献のために LuaLaTeX と Biber が複数回実行されることがあります。Dockerの既定のキャッシュはコンテナ内の一時領域にあるため、コンテナを作り直すと再利用されません。日常の執筆にはフォントキャッシュを再利用できるネイティブ環境やDev Containerが適しています。Dev Containerのキャッシュはコンテナの存続中に再利用されます。
+
+通常の `latexmk` は依存関係を追跡し、変更がなければコンパイルを省略します。通常の編集で `build/` を削除したり、毎回 `mise run check`（強制再ビルド）を実行したりする必要はありません。
+
+処理時間を切り分ける場合は次を実行します。
+
+```sh
+time latexmk -time
+# 何も変更せずに再実行（変更なしの場合の確認）
+time latexmk -time
+# 本文を1か所変更して再実行（通常の編集時の確認）
+time latexmk -time
+```
+
+`-time` はlatexmkの処理時間を表示します。Docker側を測定する場合は `time sh scripts/build-docker.sh latexmk -time` を使用できます。初回のイメージ取得時間も含まれる場合があるため区別してください。環境の切替時にはクリーンビルドを行います。
+
+### VS Code
+
+リポジトリのルートをVS Codeで開き、推奨拡張機能 LaTeX Workshop を導入します。保存時のビルドと内蔵PDFビューア、SyncTeXを利用できます。ネイティブ・Dev Containerで同じプロジェクト設定を使用します。独自のエンジン指定は行わず、`.latexmkrc` に従うレシピを設定しています。章ファイルからルート文書が検出されない場合は、ファイル先頭に `% !TeX root = ../main.tex` を記述してください（ルートまでの相対パスに合わせます）。
+
+VS Codeの自動ビルドと `mise run watch` は同時に実行せず、どちらか一方を利用します。
+
+### CI
+
+GitHub Actionsでは同じDockerビルドスクリプトでクリーンなチェックアウトをコンパイルし、`latexmk -Werror` で未解決の参照・引用などを検査します。これは全種類のLaTeX警告を禁止するものではありません。成功時はPDFをArtifact（14日間）として取得でき、失敗時は存在するビルドログを取得できます。CIはmiseやネイティブTeX Liveのセットアップを必要としません。
