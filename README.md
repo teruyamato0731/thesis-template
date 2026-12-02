@@ -6,7 +6,7 @@
 
 ## 利用開始
 
-GitHubの `Use this template`（Template repository設定が有効な場合）などから独立した論文用リポジトリを作成し、`metadata.tex` と各章を編集します。研究内容や個人情報を含む卒論は、公開方針を確認するまでは非公開で管理してください。
+GitHubの **Use this template** から論文用リポジトリを作成し、`metadata.tex` と各章を編集します。研究内容や個人情報を含む卒論は、公開方針を確認するまでは非公開で管理してください。
 
 サンプルの文章・図表・文献は自分の論文の内容に置き換えてください。
 
@@ -20,7 +20,7 @@ GitHubの `Use this template`（Template repository設定が有効な場合）�
 
 ```sh
 mise trust
-mise bootstrap packages apply --manager apt --update
+mise bootstrap
 mise run build
 ```
 

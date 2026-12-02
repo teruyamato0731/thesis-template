@@ -10,11 +10,19 @@
 
 ```sh
 mise trust
-mise bootstrap packages apply --manager apt --update
+mise bootstrap
 mise run build
 ```
 
-`mise.toml` の `[bootstrap.packages]` は docker-latex-ja のビルド用パッケージ一覧に、執筆時の整形に使用する `texlive-extra-utils`（latexindent）を追加したものです。システム全体にインストールされ、sudo の認証が必要な場合があります。mise のグローバル設定にあるAPTパッケージも対象となり得るため、必要に応じて `mise bootstrap packages apply --manager apt --dry-run` で確認してください。`mise bootstrap` でも導入できますが、他のbootstrap設定も適用され得ます。依存パッケージのバージョンはネイティブ側では固定しません。
+`mise.toml` の `[bootstrap.packages]` は docker-latex-ja のビルド用パッケージ一覧に、執筆時の整形に使用する `texlive-extra-utils`（latexindent）を追加したものです。システム全体にインストールされ、sudo の認証が必要な場合があります。依存パッケージのバージョンはネイティブ側では固定しません。
+
+mise のグローバル設定などに別のbootstrap設定がある場合、`mise bootstrap` はそれらも適用することがあります。APTパッケージの導入に限定したい場合は、代わりに次を実行します。
+
+```sh
+mise bootstrap packages apply --manager apt --update
+```
+
+この場合もグローバル設定のAPTパッケージは対象となり得ます。必要に応じて `mise bootstrap packages apply --manager apt --dry-run` で適用内容を確認してください。
 
 既に互換性のあるTeX Live環境があれば mise を使わず `latexmk` を直接実行できます。Ubuntu以外のネイティブ環境は別途依存関係を導入してください。
 
