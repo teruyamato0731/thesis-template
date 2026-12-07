@@ -42,14 +42,14 @@ mise run build-docker
 docker run --rm --network none \
   --user "$(id -u):$(id -g)" \
   --volume "$PWD:/work" \
-  ghcr.io/teruyamato0731/latex-ja:0.2.0
+  ghcr.io/teruyamato0731/latex-ja:0.3.0
 ```
 
-既定のイメージタグはスクリプトで管理し、CIでも同じスクリプトを使用します。必要に応じて環境変数 `LATEX_IMAGE` に別のタグやdigestを指定できます。初回のイメージ取得にはネットワーク接続が必要ですが、コンテナ内のビルドはネットワークを無効化しています。タグ固定はPDFのバイト単位の再現性を保証するものではありません。
+ローカルDockerビルドの既定のイメージタグはスクリプトで管理します。CIでは同じイメージバージョンを既定とするComposite Actionを使用します。必要に応じて環境変数 `LATEX_IMAGE` に別のタグやdigestを指定できます。初回のイメージ取得にはネットワーク接続が必要ですが、コンテナ内のビルドはネットワークを無効化しています。タグ固定はPDFのバイト単位の再現性を保証するものではありません。
 
 ### Dev Container環境
 
-Docker、VS Code、[Dev Containers拡張機能](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) をホストに用意します。付属の [devcontainer.json](../.devcontainer/devcontainer.json) は公開済みの `ghcr.io/teruyamato0731/latex-ja:0.2.0-devcontainer`（Linux amd64）を参照します。ARMホストではエミュレーションが必要です。
+Docker、VS Code、[Dev Containers拡張機能](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) をホストに用意します。付属の [devcontainer.json](../.devcontainer/devcontainer.json) は公開済みの `ghcr.io/teruyamato0731/latex-ja:0.3.0-devcontainer`（Linux amd64）を参照します。ARMホストではエミュレーションが必要です。
 
 リポジトリをVS Codeで開き、**Dev Containers: Reopen in Container** を実行します。イメージにはTeX Live、latexmk、latexindent、Gitなどが含まれ、メタデータからLaTeX Workshopの導入とubuntuユーザーの設定が行われます。拡張機能の取得にはネットワーク接続が必要です。コンテナ内でmiseやAPTによるセットアップは不要です。
 
@@ -59,7 +59,7 @@ LaTeX Workshopでビルドするか、コンテナ内のターミナルで次を
 latexmk
 ```
 
-`.vscode/settings.json` の設定はネイティブ環境と共通です。必要に応じて推奨拡張機能のEditorConfigも導入できます。イメージ変更後は **Dev Containers: Rebuild Container** を実行してください。拡張機能が自動導入されない場合は [docker-latex-jaのDev Containerガイド](https://github.com/teruyamato0731/docker-latex-ja/blob/main/docs/devcontainer.md) を参照してください。
+`.vscode/settings.json` の設定はネイティブ環境と共通です。必要に応じて推奨拡張機能のEditorConfigも導入できます。イメージ変更後は **Dev Containers: Rebuild Container** を実行してください。拡張機能が自動導入されない場合は [docker-latex-jaのDev Containerガイド](https://github.com/teruyamato0731/docker-latex-ja/blob/v0.3.0/docs/devcontainer.md) を参照してください。
 
 Dockerによる単発ビルド用スクリプトとmiseのbootstrapはホスト側で利用するものであり、Dev Container内で再度Dockerを起動する必要はありません。
 
@@ -102,4 +102,4 @@ VS Codeの自動ビルドと `mise run watch` は同時に実行せず、どち�
 
 ### CI
 
-GitHub Actionsでは同じDockerビルドスクリプトでクリーンなチェックアウトをコンパイルし、`latexmk -Werror` で未解決の参照・引用などを検査します。これは全種類のLaTeX警告を禁止するものではありません。成功時はPDFをArtifact（14日間）として取得でき、失敗時は存在するビルドログを取得できます。CIはmiseやネイティブTeX Liveのセットアップを必要としません。
+GitHub Actionsでは [docker-latex-jaのComposite Action](https://github.com/teruyamato0731/docker-latex-ja/blob/v0.3.0/docs/action.md) を `teruyamato0731/docker-latex-ja@v0.3.0` に固定して使用します。既定のイメージは `ghcr.io/teruyamato0731/latex-ja:0.3.0` です。クリーンなチェックアウトを `.latexmkrc` に従ってコンパイルし、`latexmk -Werror` で未解決の参照・引用などを検査します。これは全種類のLaTeX警告を禁止するものではありません。`test -s build/main.pdf` でPDFが空でないことも確認します。成功時はPDFをArtifact（14日間）として取得でき、失敗時は存在するビルドログを取得できます。CIはmiseやネイティブTeX Liveのセットアップを必要としません。

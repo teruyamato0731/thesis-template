@@ -27,9 +27,11 @@ jobs:
           persist-credentials: false
 
       - name: Build PDF and check references
-        run: |
-          sh scripts/build-docker.sh latexmk -Werror
-          test -s build/main.pdf
+        uses: teruyamato0731/docker-latex-ja@v0.3.0
+        with:
+          run: |
+            latexmk -Werror
+            test -s build/main.pdf
 
       - name: Upload PDF
         uses: actions/upload-artifact@v7
