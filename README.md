@@ -34,13 +34,13 @@ TeX Liveやmiseをホストに導入せずにPDFを生成できます。
 sh scripts/build-docker.sh
 ```
 
-[docker-latex-ja](https://github.com/teruyamato0731/docker-latex-ja) の `0.2.0`（Linux amd64）を利用します。GitHub Actionsでも同じスクリプトでビルドします。
+[docker-latex-ja](https://github.com/teruyamato0731/docker-latex-ja) の `0.3.0`（Linux amd64）を利用します。GitHub Actionsでは同じバージョンの [Composite Action](https://github.com/teruyamato0731/docker-latex-ja/blob/v0.3.0/docs/action.md) を使用します。
 
 ### VS Code Dev Containers
 
 Docker、VS Code、[Dev Containers拡張機能](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) をホストに用意します。
 
-リポジトリをVS Codeで開き、**Dev Containers: Reopen in Container** を実行します。付属の `.devcontainer/devcontainer.json` が `latex-ja:0.2.0-devcontainer` を利用し、LaTeX Workshopの導入もイメージのメタデータで設定されます。
+リポジトリをVS Codeで開き、**Dev Containers: Reopen in Container** を実行します。付属の `.devcontainer/devcontainer.json` が `latex-ja:0.3.0-devcontainer` を利用し、LaTeX Workshopの導入もイメージのメタデータで設定されます。
 
 LaTeX Workshopでビルド・PDFプレビューを行うか、コンテナ内で `latexmk` を実行してください。コンテナ内でmiseのbootstrapを実行する必要はありません。
 
