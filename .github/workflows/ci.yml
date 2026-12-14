@@ -1,58 +1,128 @@
-name: CI
-
+name: Native environment study
 on:
   push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
-  workflow_dispatch:
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
+    branches: [study/docker-latex-ja-v0.5.0]
 permissions:
   contents: read
-
 jobs:
-  build-pdf:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
+  study:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-26.04
+            machine: x86_64
+          - arch: arm64
+            runner: ubuntu-26.04-arm
+            machine: aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      ARCH: ${{ matrix.arch }}
+      MACHINE: ${{ matrix.machine }}
+      IMAGE: ghcr.io/teruyamato0731/latex-ja:0.5.0
+      DEV_IMAGE: ghcr.io/teruyamato0731/latex-ja:0.5.0-devcontainer
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-
-      - name: Build PDF and check references
+      - name: Verify native runner
+        run: |
+          test "$(uname -m)" = "$MACHINE"
+          docker version
+          docker info --format '{{.Architecture}}'
+          mkdir -p "$RUNNER_TEMP/study-pdfs"
+      - name: Download and verify v0.4.0 release PDF
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download v0.4.0 --repo teruyamato0731/thesis-template --pattern thesis-template-v0.4.0.pdf --dir "$RUNNER_TEMP/study-pdfs"
+          cd "$RUNNER_TEMP/study-pdfs"
+          echo '00f170ec90142bed13d67cf902d96e937677f8449c043f8118721d392b466580  thesis-template-v0.4.0.pdf' | sha256sum -c -
+          mv thesis-template-v0.4.0.pdf baseline.pdf
+      - name: Build with Composite Action default
         uses: teruyamato0731/docker-latex-ja@v0.5.0
         with:
           run: |
+            uname -m
             latexmk -Werror
             test -s build/main.pdf
-            fonts="$(LC_ALL=C pdffonts build/main.pdf 2>build/pdffonts.log)"
-            test ! -s build/pdffonts.log || { cat build/pdffonts.log >&2; exit 1; }
-            printf '%s\n' "$fonts"
-            awk 'NR > 2 && NF { n++; if (NF < 8 || $(NF-4) != "yes") bad = 1 } END { exit bad || !n }' <<< "$fonts"
-
-      - name: Upload PDF
+      - name: Verify Action image and retain PDF
+        run: |
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$IMAGE")" = "linux/$ARCH"
+          docker image inspect --format '{{json .RepoDigests}}' "$IMAGE"
+          cp build/main.pdf "$RUNNER_TEMP/study-pdfs/action.pdf"
+      - name: Build with repository Docker script in fresh workspace
+        run: |
+          work="$RUNNER_TEMP/script-project"
+          mkdir -p "$work"
+          git archive HEAD | tar -x -C "$work"
+          (cd "$RUNNER_TEMP" && sh "$work/scripts/build-docker.sh" latexmk -Werror)
+          test -s "$work/build/main.pdf"
+          test -O "$work/build/main.pdf"
+          cp "$work/build/main.pdf" "$RUNNER_TEMP/study-pdfs/script.pdf"
+      - name: Install Dev Container CLI
+        run: npm install --global @devcontainers/cli@0.90.0
+      - name: Build with published Dev Container
+        run: |
+          work="$RUNNER_TEMP/dev-project"
+          mkdir -p "$work"
+          git archive HEAD | tar -x -C "$work"
+          devcontainer up --workspace-folder "$work"
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$DEV_IMAGE")" = "linux/$ARCH"
+          docker image inspect --format '{{json .RepoDigests}}' "$DEV_IMAGE"
+          devcontainer exec --workspace-folder "$work" bash -euc '
+            test "$(uname -m)" = "$1"
+            test "$(id -un)" = ubuntu
+            test "$(id -u)" = "$2"
+            test "$(id -g)" = "$3"
+            test "$LANG" = ja_JP.UTF-8
+            test "$(locale charmap)" = UTF-8
+            latexindent --version
+            latexmk -Werror
+            test -s build/main.pdf
+          ' -- "$MACHINE" "$(id -u)" "$(id -g)"
+          cp "$work/build/main.pdf" "$RUNNER_TEMP/study-pdfs/devcontainer.pdf"
+      - name: Compare every PDF with the released reference
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" --volume "$RUNNER_TEMP/study-pdfs:/work" "$IMAGE" bash -euo pipefail -c '
+            export LC_ALL=C.UTF-8
+            mkdir -p /tmp/raster
+            for name in baseline action script devcontainer; do
+              pdfinfo -f 1 -l 12 -box "$name.pdf" > "$name.info"
+              grep -E "^(Pages:|Page +[0-9]+ (size|rot|MediaBox|CropBox):)" "$name.info" > "$name.geometry"
+              grep -E "^Pages:[[:space:]]+12$" "$name.info"
+              pdffonts "$name.pdf" > "$name.fonts" 2>"$name.fonts.err"
+              test ! -s "$name.fonts.err"
+              awk "NR > 2 && NF { n++; if (NF < 8 || \$(NF-4) != \"yes\") bad = 1 } END { print \"Embedded font count: \" n; exit bad || !n }" "$name.fonts"
+              grep -F HaranoAjiMincho "$name.fonts"
+              grep -F HaranoAjiGothic "$name.fonts"
+              awk "NR > 2 && NF { print \$1 }" "$name.fonts" | sed -E "s/^[A-Z]{6}\+//" | sort -u > "$name.fontnames"
+              pdftotext -layout "$name.pdf" "$name.txt"
+              grep -qP "[\x{3040}-\x{30ff}\x{4e00}-\x{9fff}]" "$name.txt"
+              pdftoppm -r 144 "$name.pdf" "/tmp/raster/$name"
+              sha256sum "$name.pdf"
+              wc -c "$name.pdf"
+            done
+            for name in action script devcontainer; do
+              echo "=== $name vs v0.4.0 ==="
+              for kind in geometry fontnames txt; do
+                if cmp -s "baseline.$kind" "$name.$kind"; then echo "$kind MATCH"; else echo "$kind DIFFER"; diff -u "baseline.$kind" "$name.$kind" || true; fi
+              done
+              different=0
+              for page in /tmp/raster/baseline-*.ppm; do
+                suffix="${page##*/baseline-}"
+                if ! cmp -s "$page" "/tmp/raster/$name-$suffix"; then echo "Raster differs: $suffix"; different=$((different+1)); fi
+              done
+              echo "Raster differing pages: $different / 12 (144 dpi)"
+            done
+          ' | tee "$RUNNER_TEMP/study-pdfs/comparison.log"
+      - name: Upload comparison evidence
+        if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: thesis
-          path: build/main.pdf
-          if-no-files-found: error
+          name: environment-study-${{ matrix.arch }}
+          path: ${{ runner.temp }}/study-pdfs/
           retention-days: 14
-
-      - name: Upload build logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: latex-logs
-          path: |
-            build/main.log
-            build/main.blg
-            build/pdffonts.log
-          if-no-files-found: ignore
-          retention-days: 7
+          if-no-files-found: error
