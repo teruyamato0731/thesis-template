@@ -114,4 +114,4 @@ VS Codeの自動ビルドと `mise run watch` は同時に実行せず、どち�
 
 ### CI
 
-GitHub Actionsでは [docker-latex-jaのComposite Action](https://github.com/teruyamato0731/docker-latex-ja/blob/v0.4.0/docs/action.md) を `teruyamato0731/docker-latex-ja@v0.4.0` に固定して使用します。既定のイメージは `ghcr.io/teruyamato0731/latex-ja:0.4.0` です。クリーンなチェックアウトを `.latexmkrc` に従ってコンパイルし、`latexmk -Werror` で未解決の参照・引用などを検査します。これは全種類のLaTeX警告を禁止するものではありません。`test -s build/main.pdf` でPDFが空でないことも確認します。成功時はPDFをArtifact（14日間）として取得でき、失敗時は存在するビルドログを取得できます。CIはmiseやネイティブTeX Liveのセットアップを必要としません。
+GitHub Actionsでは [docker-latex-jaのComposite Action](https://github.com/teruyamato0731/docker-latex-ja/blob/v0.4.0/docs/action.md) を `teruyamato0731/docker-latex-ja@v0.4.0` に固定して使用します。既定のイメージは `ghcr.io/teruyamato0731/latex-ja:0.4.0` です。クリーンなチェックアウトを `.latexmkrc` に従ってコンパイルし、`latexmk -Werror` で未解決の参照・引用などを検査します。これは全種類のLaTeX警告を禁止するものではありません。`test -s build/main.pdf` でPDFが空でないこと、`pdffonts` で一覧に含まれる全フォントが埋め込まれていることも確認します。フォント名や抽出する本文は利用者ごとに異なるため、CIでは固定しません。成功時はPDFをArtifact（14日間）として取得でき、失敗時は存在するビルドログを取得できます。CIはmiseやネイティブTeX Liveのセットアップを必要としません。

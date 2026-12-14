@@ -6,10 +6,10 @@
 以下は数式や疑似コードの記述例であり，実際の研究内容に置き換える．
 
 \section{数式と単位}
-離散時間線形システムの状態を $\bm{x}_k$，入力を $\bm{u}_k$ とすると，
+離散時間線形システムの状態を $\mathbf{x}_k$，入力を $\mathbf{u}_k$ とすると，
 状態方程式は次式で表される．
 \begin{equation}
-  \bm{x}_{k+1} = A\bm{x}_k + B\bm{u}_k .
+  \mathbf{x}_{k+1} = A\mathbf{x}_k + B\mathbf{u}_k .
   \label{eq:state-update}
 \end{equation}
 ここで，$A$ および $B$ はシステム行列である．
@@ -31,11 +31,11 @@
   \caption{状態の逐次更新}
   \label{alg:rollout}
   \begin{algorithmic}[1]
-    \Require Initial state $\bm{x}_0$, inputs $(\bm{u}_k)_{k=0}^{N-1}$
-    \Ensure Final state $\bm{x}_N$
+    \Require Initial state $\mathbf{x}_0$, inputs $(\mathbf{u}_k)_{k=0}^{N-1}$
+    \Ensure Final state $\mathbf{x}_N$
     \For{$k=0,\dots,N-1$}
-      \State $\bm{x}_{k+1} \gets A\bm{x}_k+B\bm{u}_k$
+      \State $\mathbf{x}_{k+1} \gets A\mathbf{x}_k+B\mathbf{u}_k$
     \EndFor
-    \State \Return $\bm{x}_N$
+    \State \Return $\mathbf{x}_N$
   \end{algorithmic}
 \end{algorithm}
