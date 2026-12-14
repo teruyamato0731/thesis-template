@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
 
       - name: Build PDF and check references
-        uses: teruyamato0731/docker-latex-ja@v0.4.0
+        uses: teruyamato0731/docker-latex-ja@v0.5.0
         with:
           run: |
             latexmk -Werror
