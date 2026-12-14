@@ -6,6 +6,8 @@
 "apt:fonts-ipaexfont-mincho" = "latest"
 "apt:fonts-noto-cjk" = "latest"
 "apt:latexmk" = "latest"
+"apt:poppler-data" = "latest"
+"apt:poppler-utils" = "latest"
 "apt:texlive-bibtex-extra" = "latest"
 "apt:texlive-extra-utils" = "latest"
 "apt:texlive-fonts-recommended" = "latest"

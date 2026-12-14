@@ -27,11 +27,67 @@ jobs:
           persist-credentials: false
 
       - name: Build PDF and check references
-        uses: teruyamato0731/docker-latex-ja@v0.3.0
+        uses: teruyamato0731/docker-latex-ja@v0.4.0
         with:
           run: |
             latexmk -Werror
             test -s build/main.pdf
+
+      - name: Checkout migration baseline (temporary)
+        uses: actions/checkout@v7
+        with:
+          ref: 999473891ce436ec769eb0318041af570f247752
+          path: .migration-baseline
+          persist-credentials: false
+
+      - name: Compare migration in the same image (temporary)
+        uses: teruyamato0731/docker-latex-ja@v0.4.0
+        with:
+          run: |
+            bash .github/migration-study.sh
+
+      - name: Verify Docker script and Dev Container (temporary)
+        run: |
+          set -euo pipefail
+          sh scripts/build-docker.sh latexmk -Werror
+          npm install --global @devcontainers/cli@0.90.0
+          work="$(mktemp -d)"
+          trap 'docker ps -aq --filter "label=devcontainer.local_folder=$work" | xargs -r docker rm -f; rm -rf "$work"' EXIT
+          git archive HEAD | tar -x -C "$work"
+          devcontainer up --workspace-folder "$work"
+          devcontainer exec --workspace-folder "$work" bash -euc '
+            test "$(id -un)" = ubuntu
+            latexmk -Werror
+            test -s build/main.pdf
+            pdffonts build/main.pdf
+            pdftotext build/main.pdf /tmp/thesis-text.txt
+            grep -F "卒業論文の題目をここに記述する" /tmp/thesis-text.txt
+          '
+
+      - name: Verify native Ubuntu dependencies (temporary)
+        run: |
+          set -euo pipefail
+          packages=$(sed -n 's/^"apt:\([^"]*\)" = "latest"$/\1/p' mise.toml)
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends $packages
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          git archive HEAD | tar -x -C "$work"
+          cd "$work"
+          latexmk -Werror
+          test -s build/main.pdf
+          pdffonts build/main.pdf
+          pdftotext build/main.pdf /tmp/thesis-native-text.txt
+          grep -F "卒業論文の題目をここに記述する" /tmp/thesis-native-text.txt
+
+      - name: Upload migration comparison (temporary)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: migration-study
+          path: migration-study/
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Upload PDF
         uses: actions/upload-artifact@v7

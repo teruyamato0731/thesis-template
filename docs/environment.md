@@ -14,7 +14,7 @@ mise bootstrap
 mise run build
 ```
 
-`mise.toml` の `[bootstrap.packages]` は docker-latex-ja のビルド用パッケージ一覧に、執筆時の整形に使用する `texlive-extra-utils`（latexindent）を追加したものです。システム全体にインストールされ、sudo の認証が必要な場合があります。依存パッケージのバージョンはネイティブ側では固定しません。
+`mise.toml` の `[bootstrap.packages]` は docker-latex-ja v0.4.0 のビルド用パッケージ一覧（Popplerを含む）に、執筆時の整形に使用する `texlive-extra-utils`（latexindent）を追加したものです。システム全体にインストールされ、sudo の認証が必要な場合があります。依存パッケージのバージョンはネイティブ側では固定しません。
 
 mise のグローバル設定などに別のbootstrap設定がある場合、`mise bootstrap` はそれらも適用することがあります。APTパッケージの導入に限定したい場合は、代わりに次を実行します。
 
@@ -42,14 +42,14 @@ mise run build-docker
 docker run --rm --network none \
   --user "$(id -u):$(id -g)" \
   --volume "$PWD:/work" \
-  ghcr.io/teruyamato0731/latex-ja:0.3.0
+  ghcr.io/teruyamato0731/latex-ja:0.4.0
 ```
 
 ローカルDockerビルドの既定のイメージタグはスクリプトで管理します。CIでは同じイメージバージョンを既定とするComposite Actionを使用します。必要に応じて環境変数 `LATEX_IMAGE` に別のタグやdigestを指定できます。初回のイメージ取得にはネットワーク接続が必要ですが、コンテナ内のビルドはネットワークを無効化しています。タグ固定はPDFのバイト単位の再現性を保証するものではありません。
 
 ### Dev Container環境
 
-Docker、VS Code、[Dev Containers拡張機能](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) をホストに用意します。付属の [devcontainer.json](../.devcontainer/devcontainer.json) は公開済みの `ghcr.io/teruyamato0731/latex-ja:0.3.0-devcontainer`（Linux amd64）を参照します。ARMホストではエミュレーションが必要です。
+Docker、VS Code、[Dev Containers拡張機能](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) をホストに用意します。付属の [devcontainer.json](../.devcontainer/devcontainer.json) は公開済みの `ghcr.io/teruyamato0731/latex-ja:0.4.0-devcontainer`（Linux amd64）を参照します。ARMホストではエミュレーションが必要です。
 
 リポジトリをVS Codeで開き、**Dev Containers: Reopen in Container** を実行します。イメージにはTeX Live、latexmk、latexindent、Gitなどが含まれ、メタデータからLaTeX Workshopの導入とubuntuユーザーの設定が行われます。拡張機能の取得にはネットワーク接続が必要です。コンテナ内でmiseやAPTによるセットアップは不要です。
 
@@ -59,7 +59,7 @@ LaTeX Workshopでビルドするか、コンテナ内のターミナルで次を
 latexmk
 ```
 
-`.vscode/settings.json` の設定はネイティブ環境と共通です。必要に応じて推奨拡張機能のEditorConfigも導入できます。イメージ変更後は **Dev Containers: Rebuild Container** を実行してください。拡張機能が自動導入されない場合は [docker-latex-jaのDev Containerガイド](https://github.com/teruyamato0731/docker-latex-ja/blob/v0.3.0/docs/devcontainer.md) を参照してください。
+`.vscode/settings.json` の設定はネイティブ環境と共通です。必要に応じて推奨拡張機能のEditorConfigも導入できます。イメージ変更後は **Dev Containers: Rebuild Container** を実行してください。拡張機能が自動導入されない場合は [docker-latex-jaのDev Containerガイド](https://github.com/teruyamato0731/docker-latex-ja/blob/v0.4.0/docs/devcontainer.md) を参照してください。
 
 Dockerによる単発ビルド用スクリプトとmiseのbootstrapはホスト側で利用するものであり、Dev Container内で再度Dockerを起動する必要はありません。
 
@@ -74,11 +74,11 @@ Dockerによる単発ビルド用スクリプトとmiseのbootstrapはホスト�
 | `mise run clean` | PDFを残し、中間生成物を削除 |
 | `mise run clean-all` | PDFと中間生成物を削除 |
 
-いずれのビルドも `.latexmkrc` を使用し、LuaLaTeX・Biberの実行と必要な再コンパイルをlatexmkが管理します。出力先は `build/main.pdf` です。ネイティブ・Docker・Dev Containerを切り替える際は、バージョン差による中間ファイルの影響を避けるため、先に `rm -rf build` で生成物を削除してください。
+いずれのビルドも `.latexmkrc` を使用し、upLaTeX・dvipdfmx・Biberの実行と必要な再コンパイルをlatexmkが管理します。出力先は `build/main.pdf` です。旧LuaLaTeX版から移行する際やネイティブ・Docker・Dev Containerを切り替える際は、バージョン差による中間ファイルの影響を避けるため、先に `rm -rf build` で生成物を削除してください。
 
 ### ビルド時間
 
-初回は LuaTeX-ja と luaotfload が日本語フォントの情報を収集してキャッシュを生成し、目次・相互参照・参考文献のために LuaLaTeX と Biber が複数回実行されることがあります。Dockerの既定のキャッシュはコンテナ内の一時領域にあるため、コンテナを作り直すと再利用されません。日常の執筆にはフォントキャッシュを再利用できるネイティブ環境やDev Containerが適しています。Dev Containerのキャッシュはコンテナの存続中に再利用されます。
+upLaTeXはDVIを生成し、dvipdfmxがPDFへ変換します。目次・相互参照・参考文献のためにupLaTeXやBiberが複数回実行されることがあります。旧LuaLaTeX版で必要だったluaotfloadのフォントキャッシュ生成は不要です。Dockerの起動・初回イメージ取得時間はTeXの処理時間と区別してください。
 
 通常の `latexmk` は依存関係を追跡し、変更がなければコンパイルを省略します。通常の編集で `build/` を削除したり、毎回 `mise run check`（強制再ビルド）を実行したりする必要はありません。
 
@@ -94,6 +94,18 @@ time latexmk -time
 
 `-time` はlatexmkの処理時間を表示します。Docker側を測定する場合は `time sh scripts/build-docker.sh latexmk -time` を使用できます。初回のイメージ取得時間も含まれる場合があるため区別してください。環境の切替時にはクリーンビルドを行います。
 
+### PDFの確認
+
+ネイティブ環境またはDev Container内で、次のコマンドを実行できます。Dockerの場合は各コマンドの前に `sh scripts/build-docker.sh` を付けます。
+
+```sh
+pdfinfo build/main.pdf
+pdffonts build/main.pdf
+pdftotext build/main.pdf -
+```
+
+フォント一覧の `emb` 列がすべて `yes` であること、原ノ味の使用、日本語の抽出結果を確認してください。PDFの見た目は別途確認します。
+
 ### VS Code
 
 リポジトリのルートをVS Codeで開き、推奨拡張機能 LaTeX Workshop を導入します。保存時のビルドと内蔵PDFビューア、SyncTeXを利用できます。ネイティブ・Dev Containerで同じプロジェクト設定を使用します。独自のエンジン指定は行わず、`.latexmkrc` に従うレシピを設定しています。章ファイルからルート文書が検出されない場合は、ファイル先頭に `% !TeX root = ../main.tex` を記述してください（ルートまでの相対パスに合わせます）。
@@ -102,4 +114,4 @@ VS Codeの自動ビルドと `mise run watch` は同時に実行せず、どち�
 
 ### CI
 
-GitHub Actionsでは [docker-latex-jaのComposite Action](https://github.com/teruyamato0731/docker-latex-ja/blob/v0.3.0/docs/action.md) を `teruyamato0731/docker-latex-ja@v0.3.0` に固定して使用します。既定のイメージは `ghcr.io/teruyamato0731/latex-ja:0.3.0` です。クリーンなチェックアウトを `.latexmkrc` に従ってコンパイルし、`latexmk -Werror` で未解決の参照・引用などを検査します。これは全種類のLaTeX警告を禁止するものではありません。`test -s build/main.pdf` でPDFが空でないことも確認します。成功時はPDFをArtifact（14日間）として取得でき、失敗時は存在するビルドログを取得できます。CIはmiseやネイティブTeX Liveのセットアップを必要としません。
+GitHub Actionsでは [docker-latex-jaのComposite Action](https://github.com/teruyamato0731/docker-latex-ja/blob/v0.4.0/docs/action.md) を `teruyamato0731/docker-latex-ja@v0.4.0` に固定して使用します。既定のイメージは `ghcr.io/teruyamato0731/latex-ja:0.4.0` です。クリーンなチェックアウトを `.latexmkrc` に従ってコンパイルし、`latexmk -Werror` で未解決の参照・引用などを検査します。これは全種類のLaTeX警告を禁止するものではありません。`test -s build/main.pdf` でPDFが空でないことも確認します。成功時はPDFをArtifact（14日間）として取得でき、失敗時は存在するビルドログを取得できます。CIはmiseやネイティブTeX Liveのセットアップを必要としません。

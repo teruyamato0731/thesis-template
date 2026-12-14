@@ -18,16 +18,17 @@ A4・片面・一段組、欧文12pt・和文11pt、40字詰め、22ptの行送�
 
 | 用途 | パッケージ | 記述例 |
 | --- | --- | --- |
-| 数式・行列・単位 | mathtools, unicode-math, siunitx | `chapters/method.tex` |
+| 数式・行列・単位 | mathtools, bm, siunitx | `chapters/method.tex` |
 | 疑似コード | algorithm, algpseudocode | `chapters/method.tex` |
 | PDF図・部分図 | graphicx, subcaption | `chapters/experiments.tex` |
 | 表・数値列 | booktabs, tabularx, siunitx | `chapters/experiments.tex` |
 | 複数ページの表 | longtable | `backmatter/appendix.tex` |
 | 文献引用 | biblatex, Biber | `chapters/introduction.tex`, `references.bib` |
-| 相互参照・リンク | hyperref, cleveref, xurl | 各章 |
+| 相互参照・リンク | hyperref, pxjahyper, cleveref, xurl | 各章 |
 
 サンプル画像は TeX Live に含まれる `example-image-a.pdf` と `example-image-b.pdf` を利用しています。実際の論文では自分の研究図（例えば `figures/plot.pdf`）へ差し替えます。図表の数値は架空の例です。
 
+- 太字のベクトルは `\bm{x}` などを使用します（旧LuaLaTeX版の `\symbf` は使用しません）。
 - 数式番号は `\eqref{eq:...}`、章番号は `\ref{ch:...}`、図・表・アルゴリズムの単一参照は `\cref{fig:...}` などを利用します。
 - 図・表には内容を説明するキャプションと一意なラベルを付け、本文から参照します。原則として図のキャプションは下、表は上に配置します。
 - 単位は `\qty` と `\unit`、数値列の桁揃えは `siunitx` の `S` 列を使用します。
@@ -42,5 +43,4 @@ A4・片面・一段組、欧文12pt・和文11pt、40字詰め、22ptの行送�
 ### 既知の組版警告
 
 - `caption` は jlreq を既知の文書クラスとして認識しない場合があります。サンプルの図表と部分図の表示を確認し、キャプションのラベル後の空白は明示的に指定しています。
-- `unicode-math` と `mathtools` の一部のコマンドには重複定義に関する警告が出ます。両パッケージを維持し、警告を一律に抑制しません。
 - `latexmk -Werror` は未解決の参照・引用等を検査しますが、一般のパッケージ警告や版面のはみ出しすべてを検査するものではありません。提出前に `build/main.log` とPDFを確認してください。
