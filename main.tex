@@ -1,5 +1,6 @@
 \documentclass[
-  lualatex,
+  uplatex,
+  dvipdfmx,
   report,
   a4paper,
   oneside,
@@ -42,9 +43,12 @@
 
 \clearpage
 \pagestyle{plain}
+% Explicit destinations for unnumbered chapters, including older TeX Live.
+\phantomsection
 \input{backmatter/acknowledgements}
 
 \clearpage
+\phantomsection
 \printbibliography[heading=bibintoc,title={参考文献}]
 
 \clearpage

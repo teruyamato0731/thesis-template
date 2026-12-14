@@ -1,9 +1,7 @@
-% Fonts available in docker-latex-ja.
-\usepackage{luatexja-fontspec}
-\setmainfont{Latin Modern Roman}
-\setsansfont{Latin Modern Sans}
-\setmainjfont{Noto Serif CJK JP}
-\setsansjfont{Noto Sans CJK JP}
+% Document-local Japanese font selection; keep Latin Modern for Latin text and math.
+\usepackage[haranoaji]{pxchfon}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 
 % Page numbers and running chapter titles (jlreq page styles).
 \ModifyPageStyle{plain}{nombre_position=top-right}
@@ -16,8 +14,7 @@
 
 % Mathematics and physical quantities.
 \usepackage{mathtools}
-\usepackage{unicode-math}
-\setmathfont{Latin Modern Math}
+\usepackage{bm}
 \usepackage{siunitx}
 
 % Figures, tables and pseudocode.
@@ -39,6 +36,7 @@
 % Links and cross-references. Load cleveref after hyperref.
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\usepackage{pxjahyper}
 \usepackage{cleveref}
 \crefname{figure}{図}{図}
 \crefname{table}{表}{表}

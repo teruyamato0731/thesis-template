@@ -27,11 +27,15 @@ jobs:
           persist-credentials: false
 
       - name: Build PDF and check references
-        uses: teruyamato0731/docker-latex-ja@v0.3.0
+        uses: teruyamato0731/docker-latex-ja@v0.4.0
         with:
           run: |
             latexmk -Werror
             test -s build/main.pdf
+            fonts="$(LC_ALL=C pdffonts build/main.pdf 2>build/pdffonts.log)"
+            test ! -s build/pdffonts.log || { cat build/pdffonts.log >&2; exit 1; }
+            printf '%s\n' "$fonts"
+            awk 'NR > 2 && NF { n++; if (NF < 8 || $(NF-4) != "yes") bad = 1 } END { exit bad || !n }' <<< "$fonts"
 
       - name: Upload PDF
         uses: actions/upload-artifact@v7
@@ -49,5 +53,6 @@ jobs:
           path: |
             build/main.log
             build/main.blg
+            build/pdffonts.log
           if-no-files-found: ignore
           retention-days: 7

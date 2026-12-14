@@ -8,4 +8,4 @@ cd "$(dirname "$0")/.."
 exec docker run --rm --network none \
   --user "$(id -u):$(id -g)" \
   --volume "$PWD:/work" \
-  "${LATEX_IMAGE:-ghcr.io/teruyamato0731/latex-ja:0.3.0}" "$@"
+  "${LATEX_IMAGE:-ghcr.io/teruyamato0731/latex-ja:0.4.0}" "$@"

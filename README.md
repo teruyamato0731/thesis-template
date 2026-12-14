@@ -2,7 +2,7 @@
 
 豊橋技術科学大学の工学系卒業論文を想定した、日本語LaTeXの非公式テンプレートです。大学・研究室の公式書式ではありません。提出要件が別途指定された場合はそちらを優先してください。
 
-独自文書クラスを用いず、LuaLaTeX と jlreq を直接使用します。本文・数式・図表・参考文献の記述例と、ネイティブ・Docker・Dev Containerによる執筆・ビルド環境を用意しています。
+独自文書クラスを用いず、upLaTeX・dvipdfmx と jlreq を直接使用します。和文フォントには原ノ味を採用し、欧文・数式にはLatin Modernを使用します。本文・数式・図表・参考文献の記述例と、ネイティブ・Docker・Dev Containerによる執筆・ビルド環境を用意しています。
 
 ## 利用開始
 
@@ -34,13 +34,13 @@ TeX Liveやmiseをホストに導入せずにPDFを生成できます。
 sh scripts/build-docker.sh
 ```
 
-[docker-latex-ja](https://github.com/teruyamato0731/docker-latex-ja) の `0.3.0`（Linux amd64）を利用します。GitHub Actionsでは同じバージョンの [Composite Action](https://github.com/teruyamato0731/docker-latex-ja/blob/v0.3.0/docs/action.md) を使用します。
+[docker-latex-ja](https://github.com/teruyamato0731/docker-latex-ja) の `0.4.0`（Linux amd64）を利用します。GitHub Actionsでは同じバージョンの [Composite Action](https://github.com/teruyamato0731/docker-latex-ja/blob/v0.4.0/docs/action.md) を使用します。
 
 ### VS Code Dev Containers
 
 Docker、VS Code、[Dev Containers拡張機能](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) をホストに用意します。
 
-リポジトリをVS Codeで開き、**Dev Containers: Reopen in Container** を実行します。付属の `.devcontainer/devcontainer.json` が `latex-ja:0.3.0-devcontainer` を利用し、LaTeX Workshopの導入もイメージのメタデータで設定されます。
+リポジトリをVS Codeで開き、**Dev Containers: Reopen in Container** を実行します。付属の `.devcontainer/devcontainer.json` が `latex-ja:0.4.0-devcontainer` を利用し、LaTeX Workshopの導入もイメージのメタデータで設定されます。
 
 LaTeX Workshopでビルド・PDFプレビューを行うか、コンテナ内で `latexmk` を実行してください。コンテナ内でmiseのbootstrapを実行する必要はありません。
 
