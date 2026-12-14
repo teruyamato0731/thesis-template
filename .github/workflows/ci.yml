@@ -69,9 +69,10 @@ jobs:
           work="$RUNNER_TEMP/dev-project"
           mkdir -p "$work"
           git archive HEAD | tar -x -C "$work"
-          devcontainer up --workspace-folder "$work"
+          docker pull "$DEV_IMAGE"
           test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$DEV_IMAGE")" = "linux/$ARCH"
           docker image inspect --format '{{json .RepoDigests}}' "$DEV_IMAGE"
+          devcontainer up --workspace-folder "$work"
           devcontainer exec --workspace-folder "$work" bash -euc '
             test "$(uname -m)" = "$1"
             test "$(id -un)" = ubuntu
@@ -86,6 +87,7 @@ jobs:
           cp "$work/build/main.pdf" "$RUNNER_TEMP/study-pdfs/devcontainer.pdf"
       - name: Compare every PDF with the released reference
         run: |
+          set -o pipefail
           docker run --rm --network none --user "$(id -u):$(id -g)" --volume "$RUNNER_TEMP/study-pdfs:/work" "$IMAGE" bash -euo pipefail -c '
             export LC_ALL=C.UTF-8
             mkdir -p /tmp/raster
