@@ -61,7 +61,7 @@ latexmk
 
 `.vscode/settings.json` の設定はネイティブ環境と共通です。必要に応じて推奨拡張機能のEditorConfigも導入できます。イメージ変更後は **Dev Containers: Rebuild Container** を実行してください。拡張機能が自動導入されない場合は [docker-latex-jaのDev Containerガイド](https://github.com/teruyamato0731/docker-latex-ja/blob/v0.5.0/docs/devcontainer.md) を参照してください。
 
-LinuxのネイティブAMD64・ARM64ランナーでDev Container CLIによる起動・ビルドを検証します。Mac実機でのVS Code GUI（拡張機能の導入、PDFプレビュー、SyncTeXなど）は未検証です。
+v0.5.0への更新時に、LinuxのネイティブAMD64・ARM64ランナーでDev Container CLIによる起動・ビルドを検証しました。Mac実機でのVS Code GUI（拡張機能の導入、PDFプレビュー、SyncTeXなど）は未検証です。
 
 Dockerによる単発ビルド用スクリプトとmiseのbootstrapはホスト側で利用するものであり、Dev Container内で再度Dockerを起動する必要はありません。
 
@@ -116,7 +116,7 @@ VS Codeの自動ビルドと `mise run watch` は同時に実行せず、どち�
 
 ### CI
 
-GitHub Actionsでは [docker-latex-jaのComposite Action](https://github.com/teruyamato0731/docker-latex-ja/blob/v0.5.0/docs/action.md) を `teruyamato0731/docker-latex-ja@v0.5.0` に固定して使用します。既定のイメージは `ghcr.io/teruyamato0731/latex-ja:0.5.0` です。クリーンなチェックアウトを `.latexmkrc` に従ってコンパイルし、`latexmk -Werror` で未解決の参照・引用などを検査します。これは全種類のLaTeX警告を禁止するものではありません。`test -s build/main.pdf` でPDFが空でないこと、`pdffonts` で一覧に含まれる全フォントが埋め込まれていることも確認します。フォント名や抽出する本文は利用者ごとに異なるため、CIでは固定しません。成功時はPDFをArtifact（14日間）として取得でき、失敗時は存在するビルドログを取得できます。CIはmiseやネイティブTeX Liveのセットアップを必要としません。
+GitHub Actionsでは [docker-latex-jaのComposite Action](https://github.com/teruyamato0731/docker-latex-ja/blob/v0.5.0/docs/action.md) を `teruyamato0731/docker-latex-ja@v0.5.0` に固定して使用します。既定のイメージは `ghcr.io/teruyamato0731/latex-ja:0.5.0` です。クリーンなチェックアウトを `.latexmkrc` に従ってコンパイルし、`latexmk -Werror` で未解決の参照・引用などを検査します。これは全種類のLaTeX警告を禁止するものではありません。`test -s build/main.pdf` でPDFが空でないこと、`pdffonts` で一覧に含まれる全フォントが埋め込まれていることも確認します。フォント名や抽出する本文は利用者ごとに異なるため、CIでは固定しません。成功時はPDFをArtifact（14日間）として取得でき、失敗時は存在するビルドログを取得できます。通常CIはAMD64で実行し、miseやネイティブTeX Liveのセットアップを必要としません。
 
 ### リリース時のサンプルPDF添付（メンテナー向け）
 
